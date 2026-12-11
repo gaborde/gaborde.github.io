@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rain odds</title>
-<meta name="description" content="How much rain, how hard, and when: the full spread of ensemble forecasts instead of one 'chance of rain' number.">
+<meta name="description" content="Rain and snow amounts and timing from the full spread of ensemble forecasts, instead of one 'chance of rain' number.">
 <meta name="theme-color" content="#0e3d7e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rain odds">
@@ -34,6 +34,9 @@ button{cursor:pointer}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
 .mute{color:var(--mute)}
 .small{font-size:14px}
+.d{border-bottom:1.5px dotted currentColor;cursor:help;white-space:nowrap}
+[data-d]{cursor:help}
+.q{width:30px;height:30px;border-radius:50%;border:1px solid var(--rule);background:transparent;font-weight:800;font-size:15px;line-height:1;vertical-align:middle;margin-left:6px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -57,7 +60,7 @@ header p{margin:6px 0 14px;opacity:.85;font-size:15px}
 <header>
   <div class="wrap">
     <h1>Rain odds</h1>
-    <p>How much, how hard and when — from 81 forecast versions, not one “chance of rain.”</p>
+    <p>Rain and snow from 82 forecast versions. Tap any dotted number for its definition.</p>
     <form id="search" autocomplete="off">
       <input id="q" type="search" placeholder="Town, ZIP, or lat, lon" aria-label="Location">
       <button class="hbtn primary" type="submit">Go</button>
@@ -70,20 +73,24 @@ header p{margin:6px 0 14px;opacity:.85;font-size:15px}
 </header>
 
 <style>
-main section{padding:28px 0;border-bottom:1px solid var(--rule)}
+main section{padding:26px 0;border-bottom:1px solid var(--rule)}
 main h2{font-size:30px;font-weight:800}
 main h3{font-size:22px;font-weight:800;margin-bottom:6px}
 #placeRow{display:flex;align-items:center;gap:10px 16px;justify-content:space-between;flex-wrap:wrap}
 #placeRow span{display:flex;gap:8px}
 .ghost{min-height:44px;border-radius:10px;border:1px solid var(--rule);background:transparent;padding:0 12px;font-weight:600}
+#vars{display:flex;gap:0;margin:16px 0 4px;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+#vars button{flex:1;min-height:48px;border:0;background:transparent;font-weight:800;font-size:18px}
+#vars button[aria-selected=true]{background:var(--b3);color:#fff}
+@media (prefers-color-scheme:dark){#vars button[aria-selected=true]{color:#10151d}}
 #headline p{margin:10px 0 0;font-size:18px;line-height:1.45;max-width:66ch}
-#headline p:first-child{font-size:20px;font-weight:600}
 .flag{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--sel);font-size:15px}
 #asof{margin-top:10px}
 </style>
 <main id="app" hidden>
 <section class="wrap" id="top">
-  <div id="placeRow"><h2 id="place"></h2><span><button class="ghost" id="refresh" type="button">Refresh</button> <button class="ghost" id="star" type="button" aria-pressed="false">☆ Save</button></span></div>
+  <div id="placeRow"><h2 id="place"></h2><span><button class="ghost" id="refresh" type="button">Refresh</button><button class="ghost" id="star" type="button" aria-pressed="false">☆ Save</button></span></div>
+  <div id="vars" role="tablist"><button role="tab" data-v="rain" aria-selected="true">Rain</button><button role="tab" data-v="snow" aria-selected="false">Snow</button></div>
   <div id="headline"></div>
   <div id="asof" class="mute small"></div>
 </section>
@@ -100,8 +107,7 @@ main h3{font-size:22px;font-weight:800;margin-bottom:6px}
 .k0{background:var(--dry)}.k1{background:var(--b1)}.k2{background:var(--b2)}.k3{background:var(--b3)}.k4{background:var(--b4)}
 </style>
 <section class="wrap" id="days">
-  <h3>Day by day</h3>
-  <p class="mute small" style="margin:0 0 10px">Big number: chance of at least 0.01″ (what “chance of rain” usually means). Bar: the full split below.</p>
+  <h3>Day by day<button class="q" type="button" data-def="tabs" aria-label="What do these numbers mean?">?</button></h3>
   <div id="tabs" role="tablist"></div>
 </section>
 
@@ -119,11 +125,11 @@ main h3{font-size:22px;font-weight:800;margin-bottom:6px}
 @media (max-width:620px){.row2{grid-template-columns:minmax(0,1fr)}}
 h4{margin:0 0 8px;font-size:16px}
 .ladder{display:grid;gap:6px}
-.lrow{display:grid;grid-template-columns:62px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:14px}
+.lrow{display:grid;grid-template-columns:62px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:14px;min-height:24px}
 .ltrack{height:14px;background:var(--dry);border-radius:3px;position:relative}
-.lbar{height:100%;background:var(--b3);border-radius:3px}
+.lbar{display:block;height:100%;background:var(--b3);border-radius:3px}
 .lnum{text-align:right;font-weight:600}
-.arow{display:grid;grid-template-columns:96px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:14px;min-height:26px}
+.arow{display:grid;grid-template-columns:96px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:14px;min-height:28px}
 .atrack{position:relative;height:2px;background:var(--rule);margin:0 6px}
 .atrack::after{content:"";position:absolute;left:50%;top:-4px;height:10px;border-left:1px solid var(--rule)}
 .dot{position:absolute;top:-5px;width:12px;height:12px;border-radius:50%;margin-left:-6px}
@@ -131,12 +137,12 @@ h4{margin:0 0 8px;font-size:16px}
 <section class="wrap" id="day">
   <h3 id="dayTitle"></h3>
   <p id="dayline"></p>
-  <div id="stack" aria-hidden="true"></div>
+  <div id="stack"></div>
   <ul id="blegend"></ul>
   <div id="dayflag"></div>
   <div class="row2">
-    <div><h4>At least this much</h4><div class="ladder" id="ladder"></div></div>
-    <div><h4>Do the sources agree?</h4><div id="agree"></div></div>
+    <div><h4>At least this much<button class="q" type="button" data-def="ladder" aria-label="Definition">?</button></h4><div class="ladder" id="ladder"></div><p id="ladnote" class="small mute" style="margin:8px 0 0"></p></div>
+    <div><h4 id="agreeH"></h4><div id="agree"></div><p id="agnote" class="small mute" style="margin:8px 0 0"></p></div>
   </div>
 </section>
 
@@ -151,30 +157,31 @@ h4{margin:0 0 8px;font-size:16px}
 #fanSvg text{font-size:12px;fill:var(--mute)}
 </style>
 <section class="wrap" id="fan">
-  <h3>How much, by when</h3>
+  <h3>How much, by when<button class="q" type="button" data-def="fan" aria-label="Definition">?</button></h3>
   <p id="fanline" style="margin:0;max-width:66ch"></p>
-  <div class="chartbox"><svg id="fanSvg" role="img" aria-label="Cumulative rain fan chart"></svg><div class="tip" id="fanTip"></div></div>
-  <div class="legend"><span><i class="sw" style="background:var(--f80)"></i>80% of versions</span><span><i class="sw" style="background:var(--f50)"></i>middle 50%</span><span><i class="ln" style="border-color:var(--fmed)"></i>median</span><span id="nwsLeg"><i class="ln" style="border-top-style:dashed;border-color:var(--nws)"></i>NWS official</span></div>
+  <div class="chartbox"><svg id="fanSvg" role="img" aria-label="Cumulative amount fan chart"></svg><div class="tip" id="fanTip"></div></div>
+  <div class="legend"><span><i class="sw" style="background:var(--f80)"></i>10th–90th pct</span><span><i class="sw" style="background:var(--f50)"></i>25th–75th</span><span><i class="ln" style="border-color:var(--fmed)"></i>median</span><span id="nwsLeg"><i class="ln" style="border-top-style:dashed;border-color:var(--nws)"></i>NWS</span></div>
 </section>
 
 <style>
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin:8px 0}
 .seg button{min-height:40px;border:0;background:transparent;padding:0 14px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--b3);color:#fff}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{color:#10151d}}
 #stripCv{display:block;width:100%;touch-action:pan-y}
 .axis{position:relative;height:18px;font-size:12px;color:var(--mute)}
-.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis span{position:absolute;white-space:nowrap}
 #hist{display:flex;align-items:flex-end;height:56px;gap:1px;margin-top:10px;border-bottom:1px solid var(--rule)}
 #hist i{flex:1;background:var(--b2);border-radius:2px 2px 0 0;min-height:0}
 </style>
 <section class="wrap" id="strip">
-  <h3>When it starts</h3>
+  <h3>When it starts<button class="q" type="button" data-def="strip" aria-label="Definition">?</button></h3>
   <p id="stripline" style="margin:0;max-width:66ch"></p>
   <div class="seg" role="group" aria-label="Range"><button type="button" data-m="day" aria-pressed="true">Selected day</button><button type="button" data-m="week" aria-pressed="false">Whole week</button></div>
-  <div class="chartbox"><div class="axis" id="axTop"></div><canvas id="stripCv" aria-label="One row per forecast version, colored by rain rate each hour"></canvas><div class="tip" id="stripTip"></div></div>
-  <div id="hist" title="When the first measurable rain arrives"></div>
+  <div class="chartbox"><div class="axis" id="axTop"></div><canvas id="stripCv" aria-label="One row per forecast version, colored by hourly rate"></canvas><div class="tip" id="stripTip"></div></div>
+  <div id="hist"></div>
   <div class="axis" id="axBot"></div>
-  <div class="legend"><span>Each row is one forecast version, sorted by when rain starts.</span><span><i class="sw k0"></i>dry</span><span><i class="sw k1"></i>light</span><span><i class="sw k2"></i>moderate</span><span><i class="sw k4"></i>heavy</span><span><i class="sw" style="background:var(--b2)"></i>bars: when the first 0.01″ arrives</span></div>
+  <div class="legend" id="stripLeg"></div>
 </section>
 
 <style>
@@ -183,21 +190,16 @@ h4{margin:0 0 8px;font-size:16px}
 .ctl select{height:46px;border-radius:10px;border:1px solid var(--rule);background:var(--field);padding:0 10px}
 #wres{display:flex;gap:16px;align-items:center;margin-top:6px}
 #wbig{font-size:52px;font-weight:800;line-height:1;color:var(--b3);flex:none}
+#wbig .d{border-bottom-width:3px}
 #wtext p{margin:0 0 6px}
 </style>
 <section class="wrap" id="window">
-  <h3>Can I do something outside?</h3>
-  <p class="mute small" style="margin:0">Pick a time window. The answer counts versions that stay within your limit for the <em>whole</em> window. That's a joint probability, not the max of hourly chances.</p>
+  <h3>Can I do something outside?<button class="q" type="button" data-def="window" aria-label="Definition">?</button></h3>
   <div class="ctl">
     <label>Day<select id="wDay"></select></label>
     <label>From<select id="wFrom"></select></label>
     <label>To<select id="wTo"></select></label>
-    <label>Okay if…<select id="wTol">
-      <option value="dry">no rain (&lt; 0.01″)</option>
-      <option value="drops">&lt; 0.05″ total</option>
-      <option value="light">&lt; 0.1″ total</option>
-      <option value="nosteady">only light rain</option>
-    </select></label>
+    <label>Okay if<select id="wTol"></select></label>
   </div>
   <div id="wres"><div id="wbig"></div><div id="wtext"></div></div>
 </section>
@@ -211,69 +213,100 @@ footer{padding:20px 0 40px}
 </style>
 <section class="wrap" id="method">
   <details>
-    <summary>How these numbers are made</summary>
+    <summary>Method</summary>
     <ul class="small">
-      <li><b>Versions</b> are ensemble members: 51 from ECMWF ENS and 31 from NOAA's GEFS, both at about 25 km, fetched live from Open-Meteo. Each model counts for half, so the 81 rows aren't equally weighted: an ECMWF row counts about 1%, a GEFS row about 1.6%. “Out of 100” means out of 100 equally weighted versions.</li>
-      <li><b>Measurable</b> means at least 0.01″, the same definition NWS uses for its “chance of rain.” Dry, sprinkles, steady, soaking and heavy are the bucket names for &lt;0.01″, 0.01–0.1″, 0.1–0.5″, 0.5–1″ and over 1″ of total rain.</li>
-      <li><b>Timing is coarse.</b> These models report rain in 3-hour blocks (6-hour after about day 6), spread evenly over the hours. Start times are good to an hour or two, and hourly intensity is averaged, so brief downpours are understated.</li>
-      <li><b>These are raw model numbers, not yet calibrated.</b> Ensembles tend to be too confident and too drizzly. NWS (dashed orange, and the NWS dot) is the official forecast at a 2.5 km grid point, for reference.</li>
-      <li><b>Rain only.</b> Amounts are liquid-equivalent. When versions show snow or sleet, a note appears.</li>
-      <li>Window answers come straight from the versions: the share that stays within your limit across every hour of the window.</li>
+      <li><b>Versions:</b> ECMWF ENS (51) and NOAA GEFS (31) ensemble members, ~25 km grid, via Open-Meteo. Each model gets 50% weight, so one ECMWF version is 0.98% and one GEFS version 1.6%. Every percentage here is a share of that weighted set.</li>
+      <li><b>Rain</b> is liquid rain only (freezing rain counts as rain). <b>Snow</b> is snowfall depth, which the models convert from water at roughly 7:1.</li>
+      <li><b>Thresholds:</b> measurable rain is ≥0.01″; measurable snow is ≥0.1″ (the NWS definitions).</li>
+      <li><b>Days</b> run local midnight to midnight. “Today” means now to midnight.</li>
+      <li><b>Timing:</b> the models report 3-hour totals (6-hour after about day 6), spread evenly across the hours. Start times are ±1–2 h, and hourly rates are averages.</li>
+      <li><b>Calibration:</b> these are raw numbers. Ensembles tend to be overconfident and too drizzly.</li>
+      <li><b>NWS:</b> official forecast for a 2.5 km grid cell. Its chance and amount cover all precipitation types.</li>
     </ul>
   </details>
 </section>
 </main>
 <footer class="wrap mute small" id="foot">Data: <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (ECMWF, NOAA) and <a href="https://www.weather.gov/documentation/services-web-api" style="color:inherit">api.weather.gov</a>. Saved places stay on this device.</footer>
 
+<style>
+#sheet{position:absolute;z-index:20;width:min(340px,calc(100vw - 16px))}
+#sheet[hidden]{display:none}
+#sheet .in{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;box-shadow:0 6px 30px rgba(0,0,0,.3);display:flex;gap:10px;align-items:flex-start}
+#sheetT{flex:1;font-size:15px;line-height:1.45}
+#sheetX{flex:none;min-width:40px;min-height:40px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font-weight:600}
+</style>
+<div id="sheet" role="dialog" aria-live="polite" hidden><div class="in"><div id="sheetT"></div><button id="sheetX" type="button" aria-label="Close">✕</button></div></div>
+
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const MODELS={ecmwf_ifs025_ensemble:{label:'ECMWF ENS',c:'--m1'},ncep_gefs025:{label:'GEFS',c:'--m2'}};
+const MODELS={ecmwf_ifs025_ensemble:{label:'ECMWF',c:'--m1'},ncep_gefs025:{label:'GEFS',c:'--m2'}};
 const STATES={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',PR:'Puerto Rico'};
 const ABBR=Object.fromEntries(Object.entries(STATES).map(([a,n])=>[n,a]));
-const EDGES=[0.01,0.1,0.5,1];
-const BNAMES=['dry','sprinkles','steady','soaking','heavy'];
-const BDESC=['under 0.01″','0.01–0.1″','0.1–0.5″','0.5–1″','over 1″'];
-const LADDER=[0.01,0.1,0.25,0.5,1,2];
-const RATE=[0.004,0.04,0.12]; // in/hr: light, moderate, heavy cutoffs
-const S={E:null,N:null,days:[],sel:0,mode:'day',loc:null,busy:false};
+/* Everything that differs between the Rain and Snow tabs */
+const CFG={
+  rain:{word:'rain',what:'liquid rain',meas:0.01,hi:0.25,big:1,edges:[0.01,0.1,0.5,1],
+    names:['Dry','Sprinkles','Steady','Soaking','Heavy'],desc:['<0.01″','0.01–0.1″','0.1–0.5″','0.5–1″','≥1″'],
+    ladder:[0.01,0.1,0.25,0.5,1,2],rate:[0.004,0.04,0.12],
+    tol:[['t',0.01,'no rain (<0.01″)'],['t',0.05,'<0.05″ total'],['t',0.1,'<0.1″ total'],['r',0.04,'only light (<0.04″/hr)']]},
+  snow:{word:'snow',what:'snowfall depth',meas:0.1,hi:1,big:6,edges:[0.1,1,3,6],
+    names:['None','Dusting','Light','Plowable','Heavy'],desc:['<0.1″','0.1–1″','1–3″','3–6″','≥6″'],
+    ladder:[0.1,1,3,6,12],rate:[0.04,0.4,1],
+    tol:[['t',0.1,'no snow (<0.1″)'],['t',1,'<1″ total'],['t',3,'<3″ total'],['r',0.4,'only light (<0.4″/hr)']]}
+};
+const S={E:null,N:null,days:[],sel:0,mode:'day',v:LS.get('rainodds.var','rain'),loc:null,busy:false};
+const C=()=>CFG[S.v];
 
-/* ---------- small helpers ---------- */
+/* ---------- helpers ---------- */
 const localKey=(ms,off)=>new Date(ms+off*1000).toISOString().slice(0,13)+':00';
 const sum=(a,i,j)=>{let s=0;for(let k=i;k<j;k++)s+=a[k];return s};
 function pct(x){if(x==null||isNaN(x))return '–';if(x<0.005)return '<1%';if(x>0.995)return '>99%';return Math.round(x*100)+'%'}
-function inch(x){if(x<0.005)return '0″';return (x<1?x.toFixed(2):x.toFixed(1))+'″'}
+function inch(x){if(x<0.005)return '0″';return (x<1?x.toFixed(2):x<10?x.toFixed(1):Math.round(x))+'″'}
+function thr(t){return (t<1?String(t).replace(/^0/,''):t)+'″'}
 function wq(vals,ws,q){const o=vals.map((v,i)=>[v,ws[i]]).sort((a,b)=>a[0]-b[0]);const T=o.reduce((s,x)=>s+x[1],0);let c=0;for(const [v,w] of o){c+=w;if(c>=q*T-1e-12)return v}return o.length?o[o.length-1][0]:0}
-function wfrac(M,f){let s=0,t=0;M.forEach((m,i)=>{t+=m.w;if(f(m,i))s+=m.w});return t?s/t:0}
+function wfrac(M,f){let s=0,t=0;for(const m of M){t+=m.w;if(f(m))s+=m.w}return t?s/t:0}
 function hr(h){h=((h%24)+24)%24;return h===0?'12am':h===12?'noon':h<12?h+'am':(h-12)+'pm'}
 function wkd(date,long){const [y,m,d]=date.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-US',{weekday:long?'long':'short',timeZone:'UTC'})}
 function dayName(date){const D=S.days.find(d=>d.date===date);return D?D.name:wkd(date,true)}
-function when(key){return hr(+key.slice(11,13))+' '+dayName(key.slice(0,10))}
+const hk=k=>+k.slice(11,13);
+function when(key){return hr(hk(key))+' '+dayName(key.slice(0,10))}
+function endOf(key){const h=hk(key)+1;return (h===24?'midnight':hr(h))+' '+dayName(key.slice(0,10))}
+function span(ka,kb){return ka.slice(0,10)===kb.slice(0,10)?`${hr(hk(ka))}–${when(kb)}`:`${when(ka)} – ${when(kb)}`}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function hundred(ps){const raw=ps.map(p=>p*100),fl=raw.map(Math.floor);let r=100-fl.reduce((a,b)=>a+b,0);raw.map((v,i)=>[v-fl[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,r).forEach(([,i])=>fl[i]++);return fl}
 async function getJSON(url,opt={},tries=2){let err;for(let i=0;i<tries;i++){try{const r=await fetch(url,opt);if(r.ok)return await r.json();let why='';try{why=(await r.json()).reason||''}catch(e){}err=new Error(why||('HTTP '+r.status));err.status=r.status;if(r.status===404||r.status===400)break}catch(e){err=e}if(i<tries-1)await new Promise(r=>setTimeout(r,900))}throw err}
 function msg(t){$('#msg').textContent=t||''}
 
+/* ---------- probability objects + tappable definitions ---------- */
+// pr(f): weighted share of versions where f(member) is true, overall and per model
+function pr(f){const E=S.E,r={p:wfrac(E.members,f),m:{}};for(const mod of E.mods)r.m[mod]=wfrac(E.members.filter(m=>m.mod===mod),f);return r}
+const split=r=>S.E.mods.map(mod=>`${MODELS[mod].label} ${pct(r.m[mod])}`).join(', ');
+const W8='ECMWF and GEFS weighted 50/50';
+function dP(r,event){return `<span class="d" tabindex="0" role="button" data-d="${esc(`${pct(r.p)} = share of forecast versions (${W8}) in which ${event}. ${split(r)}.`)}">${pct(r.p)}</span>`}
+function dX(txt,def){return `<span class="d" tabindex="0" role="button" data-d="${esc(def)}">${esc(txt)}</span>`}
+function rangeTxt(D){return D.today?'the rest of today (now to midnight)':`${wkd(D.date,true)} (midnight to midnight)`}
+const totEv=(D,t)=>`the ${C().word} total for ${rangeTxt(D)} is ≥${thr(t)}`;
+
 /* ---------- data ---------- */
 async function loadEnsemble(lat,lon){
-  const u=`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${lat}&longitude=${lon}&hourly=precipitation,rain&models=ecmwf_ifs025,gfs025&forecast_days=8&timezone=auto&precipitation_unit=inch`;
+  const u=`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${lat}&longitude=${lon}&hourly=precipitation,rain,snowfall&models=ecmwf_ifs025,gfs025&forecast_days=8&timezone=auto&precipitation_unit=inch`;
   const j=await getJSON(u);
   const h=j.hourly,T=h.time,off=j.utc_offset_seconds;
   const G={};
-  for(const k in h){const m=k.match(/^(precipitation|rain)(?:_member(\d+))?_(.+)$/);if(!m||!MODELS[m[3]])continue;
+  for(const k in h){const m=k.match(/^(precipitation|rain|snowfall)(?:_member(\d+))?_(.+)$/);if(!m||!MODELS[m[3]])continue;
     const g=G[m[3]]??={};const id=m[2]?+m[2]:0;(g[id]??={})[m[1]]=h[k]}
   let s=T.indexOf(localKey(Date.now(),off));if(s<0)s=0;
   let last=T.length-2;
   for(const mod in G)for(const id in G[mod]){const a=G[mod][id].precipitation;if(!a)continue;let e=a.length-1;while(e>0&&a[e]==null)e--;last=Math.min(last,e-1)}
   const keys=T.slice(s,last+1),n=keys.length,mods=Object.keys(G),members=[];
   for(const mod of mods){const ids=Object.keys(G[mod]).filter(id=>G[mod][id].precipitation).map(Number).sort((a,b)=>a-b);const w=1/(mods.length*ids.length);
-    for(const id of ids){const g=G[mod][id],p=new Float64Array(n),r=new Float64Array(n);
-      // Open-Meteo values are totals for the hour ENDING at the timestamp; store as hour-beginning.
-      for(let k=0;k<n;k++){p[k]=Math.max(0,g.precipitation[s+k+1]??0);const rv=g.rain?g.rain[s+k+1]:null;r[k]=Math.max(0,rv??p[k])}
-      members.push({mod,id,w,p,r})}}
+    for(const id of ids){const g=G[mod][id],r=new Float64Array(n),sn=new Float64Array(n);
+      // Open-Meteo values are totals for the hour ENDING at the timestamp; store them as hour-beginning.
+      for(let k=0;k<n;k++){const P=Math.max(0,g.precipitation[s+k+1]??0);const rv=g.rain?g.rain[s+k+1]:null;r[k]=Math.max(0,rv??P);sn[k]=Math.max(0,(g.snowfall?g.snowfall[s+k+1]:0)??0)}
+      members.push({mod,id,w,r,sn,i:members.length})}}
   if(!members.length||!n)throw new Error('No ensemble data for this spot');
   return {keys,off,members,mods,fetched:Date.now(),idx:new Map(keys.map((k,i)=>[k,i]))};
 }
@@ -281,16 +314,18 @@ async function loadNWS(lat,lon,off){
   const H={headers:{Accept:'application/geo+json'}};
   const pt=await getJSON(`https://api.weather.gov/points/${(+lat).toFixed(4)},${(+lon).toFixed(4)}`,H);
   const P=pt.properties;const g=(await getJSON(P.forecastGridData,H,3)).properties;
-  const pop=new Map(),qpf=new Map(),wx=new Map();
+  const pop=new Map(),qpf=new Map(),snow=new Map(),wx=new Map();
   const durH=d=>{const m=d.match(/P(?:(\d+)D)?(?:T(?:(\d+)H)?)?/);return Math.max(1,(+(m[1]||0))*24+(+(m[2]||0)))};
   const expand=(vals,fn)=>{for(const o of vals||[]){const [t,d]=o.validTime.split('/');const st=Date.parse(t),n=durH(d);for(let i=0;i<n;i++)fn(localKey(st+i*36e5,off),o.value,n)}};
+  const toIn=u=>(u||'mm').includes('mm')?1/25.4:1;
   expand(g.probabilityOfPrecipitation?.values,(k,v)=>{if(v!=null)pop.set(k,v/100)});
-  const f=(g.quantitativePrecipitation?.uom||'mm').includes('mm')?1/25.4:1;
-  expand(g.quantitativePrecipitation?.values,(k,v,n)=>{if(v!=null)qpf.set(k,v*f/n)});
-  expand(g.weather?.values,(k,v)=>{const t=(v||[]).map(x=>x&&x.weather).filter(Boolean).join(', ');if(/snow|sleet|freezing|ice/.test(t))wx.set(k,t)});
+  const f=toIn(g.quantitativePrecipitation?.uom);expand(g.quantitativePrecipitation?.values,(k,v,n)=>{if(v!=null)qpf.set(k,v*f/n)});
+  const fs=toIn(g.snowfallAmount?.uom);expand(g.snowfallAmount?.values,(k,v,n)=>{if(v!=null)snow.set(k,v*fs/n)});
+  expand(g.weather?.values,(k,v)=>{const t=(v||[]).map(x=>x&&x.weather).filter(Boolean).join(', ');if(t)wx.set(k,t)});
   const rl=P.relativeLocation?.properties;
-  return {pop,qpf,wx,office:P.gridId,gx:P.gridX,gy:P.gridY,updated:g.updateTime,city:rl?`${rl.city}, ${rl.state}`:null};
+  return {pop,qpf,snow,wx,office:P.gridId,gx:P.gridX,gy:P.gridY,updated:g.updateTime,city:rl?`${rl.city}, ${rl.state}`:null};
 }
+function setVar(v){S.v=v;LS.set('rainodds.var',v);for(const m of S.E?S.E.members:[])m.x=v==='snow'?m.sn:m.r;S.F=null}
 
 /* ---------- derived ---------- */
 function buildDays(E){
@@ -303,78 +338,86 @@ function buildDays(E){
     D.partial=diff!==0&&D.b-D.a<24;D.today=diff===0});
   return days.filter(D=>D.b-D.a>=6||D.today);
 }
-function onsetIdx(m,a,b,th=0.01){let c=0;for(let k=a;k<b;k++){c+=m.p[k];if(c>=th-1e-9)return k}return -1}
+function onsetIdx(m,a,b,th){th=th??C().meas;let c=0;for(let k=a;k<b;k++){c+=m.x[k];if(c>=th-1e-9)return k}return -1}
 function dayStats(D){
-  const E=S.E,M=E.members,tot=M.map(m=>sum(m.p,D.a,D.b)),rain=M.map(m=>sum(m.r,D.a,D.b)),w=M.map(m=>m.w);
-  const P=th=>wfrac(M,(m,i)=>tot[i]>=th-1e-9);
-  const buckets=[0,0,0,0,0];M.forEach((m,i)=>{let b=0;while(b<4&&tot[i]>=EDGES[b]-1e-9)b++;buckets[b]+=m.w});
-  const bt=buckets.reduce((a,b)=>a+b,0);
-  const byModel=E.mods.map(mod=>({mod,pm:wfrac(M.filter(m=>m.mod===mod),m=>sum(m.p,D.a,D.b)>=0.01-1e-9),p25:wfrac(M.filter(m=>m.mod===mod),m=>sum(m.p,D.a,D.b)>=0.25-1e-9)}));
-  const frozen=wfrac(M,(m,i)=>tot[i]>=0.02&&tot[i]-rain[i]>0.3*tot[i]);
-  let nws=null;if(S.N){const ks=E.keys.slice(D.a,D.b);const pops=ks.map(k=>S.N.pop.get(k)).filter(v=>v!=null);const q=ks.map(k=>S.N.qpf.get(k));
-    nws={pop:pops.length?Math.max(...pops):null,qpf:q.every(v=>v!=null)?q.reduce((a,b)=>a+b,0):null,wx:ks.some(k=>S.N.wx.has(k))}}
-  return {tot,pm:P(0.01),p10:P(0.1),p25:P(0.25),p1:P(1),ladder:LADDER.map(P),buckets:buckets.map(b=>b/bt),
-    med:wq(tot,w,0.5),q10:wq(tot,w,0.1),q90:wq(tot,w,0.9),byModel,frozen,nws};
+  const E=S.E,M=E.members,c=C(),tot=M.map(m=>sum(m.x,D.a,D.b)),w=M.map(m=>m.w);
+  const at=t=>pr(m=>tot[m.i]>=t-1e-9);
+  const bk=m=>{let b=0;while(b<4&&tot[m.i]>=c.edges[b]-1e-9)b++;return b};
+  const other=S.v==='rain'?pr(m=>sum(m.sn,D.a,D.b)>=0.1-1e-9):pr(m=>sum(m.r,D.a,D.b)>=0.01-1e-9);
+  let nws=null;if(S.N){const ks=E.keys.slice(D.a,D.b);const pops=ks.map(k=>S.N.pop.get(k)).filter(v=>v!=null);const src=S.v==='snow'?S.N.snow:S.N.qpf;const q=ks.map(k=>src.get(k));
+    nws={pop:pops.length?Math.max(...pops):null,amt:q.every(v=>v!=null)?q.reduce((a,b)=>a+b,0):null,wx:[...new Set(ks.map(k=>S.N.wx.get(k)).filter(Boolean).join(', ').split(', ').filter(Boolean))]}}
+  return {tot,pm:at(c.meas),phi:at(c.hi),pbig:at(c.big),p10:at(c.edges[1]),ladder:c.ladder.map(at),buckets:[0,1,2,3,4].map(b=>pr(m=>bk(m)===b)),
+    med:wq(tot,w,0.5),q10:wq(tot,w,0.1),q90:wq(tot,w,0.9),other,nws};
 }
+const medDef=(D,v)=>`Weighted median of the ${C().word} totals for ${rangeTxt(D)} across versions (${W8}): half the weight is below ${inch(v)}.`;
+const rngDef=(D,a,b)=>`10th to 90th percentile of the ${C().word} totals for ${rangeTxt(D)} across versions: 80% of the weight is between ${inch(a)} and ${inch(b)}.`;
 
 /* ---------- narrative ---------- */
 function describeDay(D,st){
-  const N=cap(D.name)+(D.today?' (rest of the day)':'');
-  if(st.pm<0.1)return `${N} looks dry: only ${pct(st.pm)} of versions get measurable rain.`;
-  if(st.p1>=0.2)return `${N} could be a soaker: ${pct(st.p25)} chance of more than a quarter inch and ${pct(st.p1)} of more than an inch.`;
-  if(st.p25<0.15)return st.pm>=0.5?`${N}: ${pct(st.pm)} chance of at least some rain, but only ${pct(st.p25)} of more than a quarter inch. Most likely damp, not a soaker.`:`${N}: ${pct(st.pm)} chance of measurable rain, and if it comes it's mostly light (${pct(st.p25)} chance of more than a quarter inch).`;
-  return `${N}: ${pct(st.pm)} chance of measurable rain and ${pct(st.p25)} of more than a quarter inch. Most likely total ${inch(st.med)}, with a 1-in-10 chance of more than ${inch(st.q90)}.`;
+  const c=C();
+  if(st.pm.p<0.1)return `<b>${S.v==='snow'?'Likely no snow.':'Likely dry.'}</b> ≥${thr(c.meas)}: ${dP(st.pm,totEv(D,c.meas))}.`;
+  const v=st.pbig.p>=0.2?(S.v==='snow'?'Possible big snow.':'Possible soaker.'):st.phi.p<0.15?(st.pm.p>=0.6?'Likely, but light.':'Light if any.'):st.pm.p>=0.6?`${cap(c.word)} likely.`:`${cap(c.word)} possible.`;
+  return `<b>${v}</b> ≥${thr(c.meas)}: ${dP(st.pm,totEv(D,c.meas))} · ≥${thr(c.hi)}: ${dP(st.phi,totEv(D,c.hi))} · ≥${thr(c.big)}: ${dP(st.pbig,totEv(D,c.big))}. Median ${dX(inch(st.med),medDef(D,st.med))}, 80% range ${dX(`${inch(st.q10)}–${inch(st.q90)}`,rngDef(D,st.q10,st.q90))}.`;
 }
 function headline(){
-  const E=S.E,M=E.members,st=S.days.map(D=>({D,...dayStats(D)}));
-  const out=[];const n=E.keys.length;
-  const anyRain=wfrac(M,m=>onsetIdx(m,0,n)>=0);
-  if(st.every(s=>s.pm<0.1)){out.push(`No real rain in sight. No day in the next ${S.days.length} has more than a ${pct(Math.max(...st.map(s=>s.pm)))} chance of measurable rain.`);return out}
-  const top=st.reduce((a,b)=>b.p10>a.p10?b:a);
-  out.push(`${cap(top.D.name)} is the day to watch: ${pct(top.pm)} chance of measurable rain and ${pct(top.p25)} of more than a quarter inch.`);
-  // first arrival from now
-  const ons=[],ws=[];M.forEach(m=>{const k=onsetIdx(m,0,n);if(k>=0){ons.push(k);ws.push(m.w)}});
-  if(ons.length&&anyRain>0.15){const a=wq(ons,ws,0.25),b=wq(ons,ws,0.75);
-    const ka=E.keys[a],kb=E.keys[b],span=ka.slice(0,10)===kb.slice(0,10)?`${hr(+ka.slice(11,13))} and ${when(kb)}`:`${when(ka)} and ${when(kb)}`;
-    out.push(a===0?`Some versions have rain falling already.`:`${anyRain>0.9?'The':`In the ${pct(anyRain)} of versions that rain this week, the`} first measurable rain most likely arrives between ${span}.`)}
-  const bm=top.byModel;if(bm.length===2&&Math.abs(bm[0].pm-bm[1].pm)>=0.25)
-    out.push(`The models disagree about ${top.D.name}: ${MODELS[bm[0].mod].label} says ${pct(bm[0].pm)}, ${MODELS[bm[1].mod].label} ${pct(bm[1].pm)}. Expect this to change.`);
-  else if(top.nws&&top.nws.pop!=null&&Math.abs(top.nws.pop-top.pm)>=0.25)
-    out.push(`NWS's official chance for ${top.D.name} is ${pct(top.nws.pop)}, noticeably different from the ensembles' ${pct(top.pm)}.`);
-  const others=st.filter(s=>s!==top&&s.pm>=0.4).map(s=>`${s.D.name} (${pct(s.pm)})`);
-  if(others.length)out.push(`Also wet-looking: ${others.join(', ')}.`);
+  const E=S.E,c=C(),n=E.keys.length,st=S.days.map(D=>({D,...dayStats(D)}));
+  const out=[];
+  if(st.every(s=>s.pm.p<0.1)){const mx=st.reduce((a,b)=>b.pm.p>a.pm.p?b:a);
+    out.push(`<b>No ${c.word} in sight.</b> Highest daily chance of ≥${thr(c.meas)}: ${dP(mx.pm,totEv(mx.D,c.meas))} (${esc(mx.D.name)}).`);return out}
+  const top=st.reduce((a,b)=>b.p10.p>a.p10.p?b:a);
+  out.push(`<b>${esc(cap(top.D.name))} is the ${S.v==='snow'?'snowiest':'wettest'} day:</b> ≥${thr(c.meas)} ${dP(top.pm,totEv(top.D,c.meas))}, ≥${thr(c.hi)} ${dP(top.phi,totEv(top.D,c.hi))}.`);
+  const ons=[],ws=[];E.members.forEach(m=>{const k=onsetIdx(m,0,n);if(k>=0){ons.push(k);ws.push(m.w)}});
+  const any=pr(m=>onsetIdx(m,0,n)>=0);
+  if(ons.length&&any.p>=0.15){const [a,b,q]=[0.25,0.5,0.75].map(x=>wq(ons,ws,x));
+    if(a===0)out.push(`Some versions have ${c.word} falling now.`);
+    else out.push(`First ≥${thr(c.meas)}: ${dX(span(E.keys[a],E.keys[q]),`25th–75th percentile of the start time, among versions where ${c.word} reaches ${thr(c.meas)} before ${endOf(E.keys[n-1])}. Start = the hour when the ${c.word} total since now first reaches ${thr(c.meas)}. Median: ${when(E.keys[b])}. Good to ±1–2 h.`)}${any.p<0.9?`, if at all (${dP(any,`${c.word} since now reaches ${thr(c.meas)} before ${endOf(E.keys[n-1])}`)})`:''}.`)}
+  const bm=top.pm.m,ms=E.mods;
+  if(ms.length===2&&Math.abs(bm[ms[0]]-bm[ms[1]])>=0.25)out.push(`Models disagree on ${esc(top.D.name)}: ${split(top.pm)}.`);
+  const others=st.filter(s=>s!==top&&s.pm.p>=0.4);
+  if(others.length)out.push(`Also: ${others.map(s=>`${esc(s.D.name)} ${dP(s.pm,totEv(s.D,c.meas))}`).join(', ')}.`);
   return out;
 }
 
-/* ---------- render: top + tabs ---------- */
+/* ---------- render ---------- */
 function renderAll(){
   const E=S.E;S.days=buildDays(E);if(S.sel>=S.days.length)S.sel=0;
   $('#app').hidden=false;
   $('#place').textContent=S.loc.name;
   updateStar();
-  $('#headline').innerHTML=headline().map(t=>`<p>${esc(t)}</p>`).join('');
+  document.querySelectorAll('#vars button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.v));
+  $('#headline').innerHTML=headline().map(t=>`<p>${t}</p>`).join('');
   const f=new Date(E.fetched).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
-  const nw=S.N?` · NWS ${esc(S.N.office)} grid ${S.N.gx},${S.N.gy}, issued ${new Date(S.N.updated).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}`:(S.nwsErr?` · ${esc(S.nwsErr)}`:'');
-  $('#asof').innerHTML=`Fetched ${f} · ${E.members.filter(m=>m.mod==='ecmwf_ifs025_ensemble').length} ECMWF + ${E.members.filter(m=>m.mod==='ncep_gefs025').length} GEFS versions${nw}`;
-  $('#tabs').innerHTML=S.days.map((D,i)=>{const s=dayStats(D);return `<button role="tab" aria-selected="${i===S.sel}" data-i="${i}"><b>${esc(D.tab)}</b><span class="p">${pct(s.pm)}</span><span class="lab">${D.partial?'partial day':'median '+inch(s.med)}</span><span class="mini">${s.buckets.map((b,k)=>b>0.004?`<i class="k${k}" style="flex:${b}"></i>`:'').join('')}</span></button>`}).join('');
+  const cnt=mod=>E.members.filter(m=>m.mod===mod).length;
+  const nw=S.N?` · NWS ${esc(S.N.office)} ${S.N.gx},${S.N.gy}, issued ${new Date(S.N.updated).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}`:(S.nwsErr?` · ${esc(S.nwsErr)}`:'');
+  $('#asof').innerHTML=`Fetched ${f} · ${cnt('ecmwf_ifs025_ensemble')} ECMWF + ${cnt('ncep_gefs025')} GEFS${nw}`;
+  $('#tabs').innerHTML=S.days.map((D,i)=>{const s=dayStats(D);return `<button role="tab" aria-selected="${i===S.sel}" data-i="${i}"><b>${esc(D.tab)}</b><span class="p">${pct(s.pm.p)}</span><span class="lab">${D.partial?'partial day':'median '+inch(s.med)}</span><span class="mini">${s.buckets.map((b,k)=>b.p>0.004?`<i class="k${k}" style="flex:${b.p}"></i>`:'').join('')}</span></button>`}).join('');
   $('#wDay').innerHTML=S.days.map((D,i)=>`<option value="${i}">${esc(cap(D.name))}</option>`).join('');
+  const tv=$('#wTol').value;$('#wTol').innerHTML=C().tol.map((t,i)=>`<option value="${i}">${esc(t[2])}</option>`).join('');if(tv)$('#wTol').value=tv;
   $('#nwsLeg').style.display=S.N?'':'none';
-  selectDay(S.sel,true);
+  const R=C().rate;$('#stripLeg').innerHTML=`<span><i class="sw k0"></i>&lt;${R[0]}″/hr</span><span><i class="sw k1"></i>light</span><span><i class="sw k2"></i>≥${R[1]}″/hr</span><span><i class="sw k4"></i>≥${R[2]}″/hr</span><span><i class="sw" style="background:var(--b2)"></i>start time</span>`;
+  selectDay(S.sel);
 }
-function selectDay(i,initial){
+function selectDay(i){
   S.sel=i;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===i));
-  const D=S.days[i],st=dayStats(D);
+  const D=S.days[i],st=dayStats(D),c=C();
   $('#dayTitle').textContent=cap(D.name)+(D.name!==wkd(D.date,true)?` · ${wkd(D.date,true)}`:'')+(D.partial?' (partial)':'');
-  $('#dayline').textContent=describeDay(D,st);
-  const H=hundred(st.buckets);
-  $('#stack').innerHTML=st.buckets.map((b,k)=>H[k]>0?`<div class="k${k}" style="flex:${b}">${H[k]>=7?H[k]:''}</div>`:'').join('');
-  $('#blegend').innerHTML=H.map((h,k)=>`<li><i class="k${k}"></i><span><b>${h}</b> ${BNAMES[k]} <span class="mute">${BDESC[k]}</span></span></li>`).join('');
-  let fl='';if(st.frozen>0.15||(st.nws&&st.nws.wx))fl=`<div class="flag">Snow or sleet is possible ${esc(D.name)}${st.frozen>0.15?` (${pct(st.frozen)} of versions)`:''}${st.nws&&st.nws.wx?', and NWS mentions it':''}. Amounts here are liquid-equivalent (melted).</div>`;
+  $('#dayline').innerHTML=describeDay(D,st);
+  const H=hundred(st.buckets.map(b=>b.p));
+  const bdef=k=>`${c.names[k]}: ${c.word} total for ${rangeTxt(D)} ${c.desc[k]}. ${H[k]} of 100 weighted versions (${W8}). ${split(st.buckets[k])}.`;
+  $('#stack').innerHTML=st.buckets.map((b,k)=>H[k]>0?`<div class="k${k}" style="flex:${b.p}" role="button" tabindex="0" data-d="${esc(bdef(k))}">${H[k]>=7?H[k]:''}</div>`:'').join('');
+  $('#blegend').innerHTML=H.map((h,k)=>`<li role="button" tabindex="0" data-d="${esc(bdef(k))}"><i class="k${k}"></i><span><b>${h}</b> ${c.names[k].toLowerCase()} <span class="mute">${c.desc[k]}</span></span></li>`).join('');
+  // cross-type flag
+  const o=st.other,ow=S.v==='rain'?'snow':'rain',ot=S.v==='rain'?0.1:0.01;let fl='';
+  if(o.p>=0.15)fl+=`<div class="flag">${cap(ow)} also possible: ≥${thr(ot)} ${dP(o,`the ${ow} total for ${rangeTxt(D)} is ≥${thr(ot)}`)}. See the ${cap(ow)} tab.</div>`;
+  const frz=st.nws&&st.nws.wx.filter(t=>/freezing|sleet|ice/.test(t));if(frz&&frz.length)fl+=`<div class="flag">NWS mentions ${esc(frz.join(', '))}. ${S.v==='rain'?'Freezing rain counts as rain here; sleet may split between tabs.':'Sleet and freezing rain are not counted as snow here.'}</div>`;
   $('#dayflag').innerHTML=fl;
-  $('#ladder').innerHTML=LADDER.map((t,k)=>`<div class="lrow"><span>≥ ${t<1?t.toFixed(2).replace(/^0/,''):t}″</span><span class="ltrack"><span class="lbar" style="display:block;width:${(st.ladder[k]*100).toFixed(1)}%"></span></span><span class="lnum">${pct(st.ladder[k])}</span></div>`).join('')+(st.nws&&st.nws.qpf!=null?`<p class="small mute" style="margin:8px 0 0">NWS official total: ${inch(st.nws.qpf)}. Ensemble median: ${inch(st.med)}, 80% range ${inch(st.q10)}–${inch(st.q90)}.</p>`:`<p class="small mute" style="margin:8px 0 0">Median ${inch(st.med)}, 80% range ${inch(st.q10)}–${inch(st.q90)}.</p>`);
-  const pts=st.byModel.map(b=>({l:MODELS[b.mod].label,v:b.pm,c:MODELS[b.mod].c}));
-  if(st.nws&&st.nws.pop!=null)pts.push({l:'NWS official',v:st.nws.pop,c:'--nws'});
-  $('#agree').innerHTML=pts.map(p=>`<div class="arow"><span>${esc(p.l)}</span><span class="atrack"><i class="dot" style="left:${(p.v*100).toFixed(1)}%;background:var(${p.c})"></i></span><b class="lnum">${pct(p.v)}</b></div>`).join('')+`<p class="small mute" style="margin:8px 0 0">Chance of measurable rain ${esc(D.name)}, by source (tick = 50%).${st.nws&&st.nws.pop!=null?' For NWS, its highest hourly chance that day.':''}</p>`;
+  $('#ladder').innerHTML=c.ladder.map((t,k)=>`<div class="lrow" role="button" tabindex="0" data-d="${esc(`${pct(st.ladder[k].p)} = share of versions (${W8}) in which ${totEv(D,t)}. ${split(st.ladder[k])}.`)}"><span>≥ ${thr(t)}</span><span class="ltrack"><span class="lbar" style="width:${(st.ladder[k].p*100).toFixed(1)}%"></span></span><span class="lnum">${pct(st.ladder[k].p)}</span></div>`).join('');
+  $('#ladnote').innerHTML=st.nws&&st.nws.amt!=null?`NWS: ${dX(inch(st.nws.amt),S.v==='snow'?`NWS official snowfall amount for ${rangeTxt(D)}: one best-guess number, not a probability.`:`NWS official precipitation amount (QPF) for ${rangeTxt(D)}: one best-guess number, not a probability. It includes snow and sleet as melted water.`)}`:'';
+  $('#agreeH').innerHTML=`Chance of ≥${thr(c.meas)}, by source<button class="q" type="button" data-def="agree" aria-label="Definition">?</button>`;
+  const pts=S.E.mods.map(mod=>({l:MODELS[mod].label,v:st.pm.m[mod],c:MODELS[mod].c,d:`${pct(st.pm.m[mod])} = share of ${MODELS[mod].label}'s ${S.E.members.filter(m=>m.mod===mod).length} versions in which ${totEv(D,c.meas)}.`}));
+  if(S.v==='rain'&&st.nws&&st.nws.pop!=null)pts.push({l:'NWS PoP',v:st.nws.pop,c:'--nws',d:`${pct(st.nws.pop)} = the highest NWS probability of precipitation for any forecast period overlapping ${rangeTxt(D)}. NWS PoP is the chance of ≥0.01″ of any precipitation type during one period (usually 6–12 h), so a whole-day chance is at least this high. Not directly comparable.`});
+  $('#agree').innerHTML=pts.map(p=>`<div class="arow" role="button" tabindex="0" data-d="${esc(p.d)}"><span>${esc(p.l)}</span><span class="atrack"><i class="dot" style="left:${(p.v*100).toFixed(1)}%;background:var(${p.c})"></i></span><b class="lnum">${pct(p.v)}</b></div>`).join('');
+  $('#agnote').textContent=S.v==='snow'&&S.N?'NWS publishes no snow probability here.':'';
   $('#wDay').value=i;setWindowDefaults();
   drawFan();drawStrip();
 }
@@ -382,111 +425,123 @@ function selectDay(i,initial){
 /* ---------- fan chart ---------- */
 function fanData(){
   const E=S.E,n=E.keys.length,M=E.members,w=M.map(m=>m.w);
-  const cum=M.map(m=>{const c=new Float64Array(n);let s=0;for(let k=0;k<n;k++){s+=m.p[k];c[k]=s}return c});
+  const cum=M.map(m=>{const c=new Float64Array(n);let s=0;for(let k=0;k<n;k++){s+=m.x[k];c[k]=s}return c});
   const Q=[0.1,0.25,0.5,0.75,0.9].map(()=>new Float64Array(n));
   for(let k=0;k<n;k++){const v=cum.map(c=>c[k]);[0.1,0.25,0.5,0.75,0.9].forEach((q,j)=>Q[j][k]=wq(v,w,q))}
-  let nws=null;if(S.N){nws=[];let s=0;for(let k=0;k<n;k++){const v=S.N.qpf.get(E.keys[k]);if(v==null)break;s+=v;nws.push(s)}if(!nws.length)nws=null}
-  return {Q,nws,n,cum};
+  let nws=null;if(S.N){const src=S.v==='snow'?S.N.snow:S.N.qpf;nws=[];let s=0;for(let k=0;k<n;k++){const v=src.get(E.keys[k]);if(v==null)break;s+=v;nws.push(s)}if(!nws.length)nws=null}
+  return {Q,nws,n};
 }
 function drawFan(){
   const svg=$('#fanSvg');if(!S.E||!svg.clientWidth)return;
-  const F=S.F||(S.F=fanData()),E=S.E,n=F.n,W=svg.clientWidth,H=250,ml=38,mr=8,mt=10,mb=24;
-  const top=Math.max(F.Q[4][n-1],F.nws?F.nws[F.nws.length-1]:0,0.1);
-  const step=[0.05,0.1,0.25,0.5,1,2,5].find(s=>top/s<=5)||10,ymax=Math.ceil(top/step)*step;
+  const F=S.F||(S.F=fanData()),E=S.E,c=C(),n=F.n,W=svg.clientWidth,H=250,ml=38,mr=8,mt=10,mb=24;
+  const top=Math.max(F.Q[4][n-1],F.nws?F.nws[F.nws.length-1]:0,c.meas*10);
+  const step=[0.05,0.1,0.25,0.5,1,2,5,10].find(s=>top/s<=5)||20,ymax=Math.ceil(top/step)*step;
   const x=k=>ml+(k+1)/n*(W-ml-mr),y=v=>mt+(1-v/ymax)*(H-mt-mb);
   const band=(lo,hi)=>{let d=`M${x(-1)},${y(0)}`;for(let k=0;k<n;k++)d+=`L${x(k).toFixed(1)},${y(hi[k]).toFixed(1)}`;for(let k=n-1;k>=0;k--)d+=`L${x(k).toFixed(1)},${y(lo[k]).toFixed(1)}`;return d+`L${x(-1)},${y(0)}Z`};
   const line=a=>{let d=`M${x(-1)},${y(0)}`;a.forEach((v,k)=>d+=`L${x(k).toFixed(1)},${y(v).toFixed(1)}`);return d};
   let g='';
   const D=S.days[S.sel];g+=`<rect x="${x(D.a-1)}" y="${mt}" width="${x(D.b-1)-x(D.a-1)}" height="${H-mt-mb}" fill="var(--sel)"/>`;
-  for(let v=0;v<=ymax+1e-9;v+=step){g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end">${v===0?'0':(step<0.1?v.toFixed(2):step<1?v.toFixed(v<1?2:1).replace(/^0/,''):v)}″</text>`}
+  for(let v=0;v<=ymax+1e-9;v+=step){g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end">${v===0?'0':thr(+v.toFixed(2))}</text>`}
   S.days.forEach(Dd=>{if(Dd.a>0)g+=`<line x1="${x(Dd.a-1)}" x2="${x(Dd.a-1)}" y1="${mt}" y2="${H-mb}" stroke="var(--rule)"/>`;const cx=(x(Dd.a-1)+x(Dd.b-1))/2;if(Dd.b-Dd.a>=8)g+=`<text x="${cx}" y="${H-6}" text-anchor="middle">${esc(Dd.today?'Today':wkd(Dd.date))}</text>`});
   g+=`<path d="${band(F.Q[0],F.Q[4])}" fill="var(--f80)"/><path d="${band(F.Q[1],F.Q[3])}" fill="var(--f50)"/><path d="${line(F.Q[2])}" fill="none" stroke="var(--fmed)" stroke-width="2"/>`;
   if(F.nws)g+=`<path d="${line(F.nws)}" fill="none" stroke="var(--nws)" stroke-width="2" stroke-dasharray="5 4"/>`;
   g+=`<line id="xh" y1="${mt}" y2="${H-mb}" stroke="var(--ink)" stroke-width="1" visibility="hidden"/><rect id="fanHit" x="${ml}" y="0" width="${W-ml-mr}" height="${H}" fill="transparent"/>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
   const hit=$('#fanHit'),tip=$('#fanTip'),xh=$('#xh');
-  const show=ev=>{const r=svg.getBoundingClientRect();const px=ev.clientX-r.left;let k=Math.round((px-ml)/(W-ml-mr)*n)-1;k=Math.max(0,Math.min(n-1,k));
+  const show=ev=>{const r=svg.getBoundingClientRect();let k=Math.round((ev.clientX-r.left-ml)/(W-ml-mr)*n)-1;k=Math.max(0,Math.min(n-1,k));
     const end=E.keys[k+1]||E.keys[k];xh.setAttribute('x1',x(k));xh.setAttribute('x2',x(k));xh.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>By ${esc(when(end))}</b><br>median ${inch(F.Q[2][k])}<br>middle 50%: ${inch(F.Q[1][k])}–${inch(F.Q[3][k])}<br>80%: ${inch(F.Q[0][k])}–${inch(F.Q[4][k])}${F.nws&&F.nws[k]!=null?`<br>NWS: ${inch(F.nws[k])}`:''}`;
+    tip.innerHTML=`<b>Now → ${esc(when(end))}</b><br>median ${inch(F.Q[2][k])}<br>25–75th: ${inch(F.Q[1][k])}–${inch(F.Q[3][k])}<br>10–90th: ${inch(F.Q[0][k])}–${inch(F.Q[4][k])}${F.nws&&F.nws[k]!=null?`<br>NWS: ${inch(F.nws[k])}`:''}`;
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(0,x(k)-tw/2),W-tw)+'px';tip.style.top='-6px';tip.style.transform='translateY(-100%)'};
   hit.addEventListener('pointermove',show);hit.addEventListener('pointerdown',show);
   hit.addEventListener('pointerleave',()=>{tip.style.display='none';xh.setAttribute('visibility','hidden')});
-  // narrative
-  const Dd=S.days[S.sel],k6=E.idx.get(Dd.date+'T17:00'),kEnd=Dd.b-1;
-  const parts=[`Over the whole period, the median total is ${inch(F.Q[2][n-1])}, with 80% of versions between ${inch(F.Q[0][n-1])} and ${inch(F.Q[4][n-1])}.`];
-  const kk=k6!=null?k6:kEnd;const label=k6!=null?`By 6pm ${Dd.name}`:`By the end of ${Dd.name}`;
-  if(F.Q[4][kk]>=0.05)parts.push(`${label} you'll most likely have about ${inch(F.Q[2][kk])}; there's a 1-in-10 chance it's already over ${inch(F.Q[4][kk])}.`);
-  $('#fanline').textContent=parts.join(' ');
+  const endK=E.keys[n-1],endTxt=endOf(endK);
+  const parts=[`Now → ${esc(endTxt)}: median ${dX(inch(F.Q[2][n-1]),`Weighted median of total ${c.word} from now through ${endOf(endK)} across versions.`)}, 80% range ${dX(`${inch(F.Q[0][n-1])}–${inch(F.Q[4][n-1])}`,`10th–90th percentile of total ${c.word} from now through ${endOf(endK)} across versions.`)}.`];
+  const Dd=S.days[S.sel],k6=E.idx.get(Dd.date+'T17:00'),kk=k6!=null?k6:Dd.b-1,lab=k6!=null?`6pm ${Dd.name}`:`end of ${Dd.name}`;
+  if(F.Q[4][kk]>=c.meas*5)parts.push(`By ${esc(lab)}: median ${dX(inch(F.Q[2][kk]),`Weighted median of total ${c.word} from now through ${lab}.`)}, 10% chance over ${dX(inch(F.Q[4][kk]),`90th percentile of total ${c.word} from now through ${lab}: 10% of the weight is above it.`)}.`);
+  $('#fanline').innerHTML=parts.join(' ');
 }
 
 /* ---------- timing strip ---------- */
 function drawStrip(){
   const cv=$('#stripCv'),box=cv.parentElement;if(!S.E||!box.clientWidth)return;
-  const E=S.E,D=S.days[S.sel],[a,b]=S.mode==='day'?[D.a,D.b]:[0,E.keys.length],n=b-a;
-  const rows=E.members.map(m=>({m,on:onsetIdx(m,a,b),tot:sum(m.p,a,b)})).sort((p,q)=>(p.on<0)-(q.on<0)||p.on-q.on||q.tot-p.tot);
+  const E=S.E,c=C(),D=S.days[S.sel],[a,b]=S.mode==='day'?[D.a,D.b]:[0,E.keys.length],n=b-a;
+  const rows=E.members.map(m=>({m,on:onsetIdx(m,a,b),tot:sum(m.x,a,b)})).sort((p,q)=>(p.on<0)-(q.on<0)||p.on-q.on||q.tot-p.tot);
   const rh=S.mode==='day'?4:3,W=box.clientWidth,H=rows.length*rh,dpr=window.devicePixelRatio||1;
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';
-  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
-  const col=[css('--dry'),css('--b1'),css('--b2'),css('--b4')],cw=W/n;
-  c.fillStyle=col[0];c.fillRect(0,0,W,H);
-  rows.forEach((r,i)=>{for(let k=0;k<n;k++){const v=r.m.p[a+k];if(v<RATE[0])continue;const l=v>=RATE[2]?3:v>=RATE[1]?2:1;c.fillStyle=col[l];c.fillRect(k*cw,i*rh,Math.ceil(cw),rh-(rh>3?1:0))}});
-  c.fillStyle=css('--bg');
-  if(S.mode==='week')S.days.forEach(Dd=>{if(Dd.a>0)c.fillRect(Dd.a*cw-1,0,2,H)});
-  else for(let h=1;h<n;h++){const hh=+E.keys[a+h].slice(11,13);if(hh%6===0)c.fillRect(h*cw-0.5,0,1,H)}
-  // axes
-  const ax=[];if(S.mode==='day'){for(let k=0;k<n;k++){const hh=+E.keys[a+k].slice(11,13);if(hh%6===0)ax.push([k,hr(hh)])}}else S.days.forEach(Dd=>{if(Dd.b-Dd.a>=8)ax.push([(Dd.a+Dd.b)/2,Dd.today?'Today':wkd(Dd.date)])});
-  const axHTML=ax.map(([k,t])=>{const x=k/n*100;return `<span style="left:${x.toFixed(2)}%;transform:translateX(${x<4?0:x>96?-100:-50}%)">${esc(t)}</span>`}).join('');
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const col=[css('--dry'),css('--b1'),css('--b2'),css('--b4')],cw=W/n,R=c.rate;
+  g.fillStyle=col[0];g.fillRect(0,0,W,H);
+  rows.forEach((r,i)=>{for(let k=0;k<n;k++){const v=r.m.x[a+k];if(v<R[0])continue;const l=v>=R[2]?3:v>=R[1]?2:1;g.fillStyle=col[l];g.fillRect(k*cw,i*rh,Math.ceil(cw),rh-(rh>3?1:0))}});
+  g.fillStyle=css('--bg');
+  if(S.mode==='week')S.days.forEach(Dd=>{if(Dd.a>0)g.fillRect(Dd.a*cw-1,0,2,H)});
+  else for(let h=1;h<n;h++){if(hk(E.keys[a+h])%6===0)g.fillRect(h*cw-0.5,0,1,H)}
+  const ax=[];if(S.mode==='day'){for(let k=0;k<n;k++){const hh=hk(E.keys[a+k]);if(hh%6===0)ax.push([k,hr(hh)])}}else S.days.forEach(Dd=>{if(Dd.b-Dd.a>=8)ax.push([(Dd.a+Dd.b)/2,Dd.today?'Today':wkd(Dd.date)])});
+  const axHTML=ax.map(([k,t])=>{const p=k/n*100;return `<span style="left:${p.toFixed(2)}%;transform:translateX(${p<4?0:p>96?-100:-50}%)">${esc(t)}</span>`}).join('');
   $('#axTop').innerHTML=axHTML;$('#axBot').innerHTML=axHTML;
-  // onset histogram
   const bin=S.mode==='day'?1:6,nb=Math.ceil(n/bin),hb=new Array(nb).fill(0);rows.forEach(r=>{if(r.on>=0)hb[Math.floor((r.on-a)/bin)]+=r.m.w});
-  const mx=Math.max(...hb,1e-9);$('#hist').innerHTML=hb.map((v,i)=>`<i style="height:${(v/mx*100).toFixed(1)}%;flex:${Math.min(bin,n-i*bin)}" title="${pct(v)}"></i>`).join('');
-  // text
-  const f=wfrac(E.members,m=>onsetIdx(m,a,b)>=0),rng=S.mode==='day'?D.name:'the next '+S.days.length+' days';
-  let t;
-  if(f<0.1)t=`Fewer than 1 in 10 versions get measurable rain ${S.mode==='day'?D.name:'in '+rng}.`;
-  else{const on=[],ws=[];rows.forEach(r=>{if(r.on>=0){on.push(r.on);ws.push(r.m.w)}});const q1=wq(on,ws,0.25),q2=wq(on,ws,0.5),q3=wq(on,ws,0.75);
-    const sameDay=E.keys[q1].slice(0,10)===E.keys[q3].slice(0,10);const lab=(k,short)=>S.mode==='day'||short?hr(+E.keys[k].slice(11,13)):when(E.keys[k]);
-    t=`${pct(f)} of versions get measurable rain ${S.mode==='day'?D.name:'in '+rng}. `+(q1===a?`In many it's already falling at the start${S.mode==='day'?' of the day':''}`:`It most likely starts between ${lab(q1,sameDay)} and ${lab(q3)}`)+` (median start ${lab(q2)}).`;
-    const late=wfrac(E.members,m=>{const o=onsetIdx(m,a,b);return o>=0&&o-a>=(q3-a)+(S.mode==='day'?4:12)});if(late>=0.1)t+=` About ${pct(late)} hold it off well past that.`}
-  $('#stripline').textContent=t;
-  const show=f>=0.02;[cv,$('#hist'),$('#axTop'),$('#axBot')].forEach(el=>el.style.display=show?'':'none');
-  cv.onpointerdown=cv.onpointermove=ev=>{const r=cv.getBoundingClientRect(),k=Math.floor((ev.clientX-r.left)/cw),i=Math.floor((ev.clientY-r.top)/rh);const R=rows[i];if(!R||k<0||k>=n)return;const tip=$('#stripTip');
-    tip.innerHTML=`<b>${esc(MODELS[R.m.mod].label)} #${R.m.id}</b><br>${esc(when(E.keys[a+k]))}: ${inch(R.m.p[a+k])}/hr<br>${R.on>=0?'starts '+esc(when(E.keys[R.on])):'stays dry'} · total ${inch(R.tot)}`;
-    tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(0,k*cw-tw/2),W-tw)+'px';tip.style.top=(i*rh+18-8)+'px';tip.style.transform='translateY(-100%)'};
+  const mx=Math.max(...hb,1e-9);$('#hist').innerHTML=hb.map((v,i)=>`<i style="height:${(v/mx*100).toFixed(1)}%;flex:${Math.min(bin,n-i*bin)}"></i>`).join('');
+  const rng=S.mode==='day'?rangeTxt(D):`now through ${endOf(E.keys[b-1])}`;
+  const any=pr(m=>onsetIdx(m,a,b)>=0);
+  let t=`≥${thr(c.meas)} ${S.mode==='day'?esc(D.name):'this week'}: ${dP(any,`${c.word} totaling ≥${thr(c.meas)} falls during ${rng}`)}.`;
+  if(any.p>=0.1){const on=[],ws=[];rows.forEach(r=>{if(r.on>=0){on.push(r.on);ws.push(r.m.w)}});const q1=wq(on,ws,0.25),q2=wq(on,ws,0.5),q3=wq(on,ws,0.75);
+    const lab=k=>S.mode==='day'?hr(hk(E.keys[k])):when(E.keys[k]);
+    const sdef=`Start = the hour when ${c.word} since the start of ${rng} first reaches ${thr(c.meas)}. Percentiles are among versions where that happens. Good to ±1–2 h.`;
+    t+=` Start: median ${dX(lab(q2),'Weighted median start time. '+sdef)}, middle 50% ${dX(S.mode==='day'?`${hr(hk(E.keys[q1]))}–${hr(hk(E.keys[q3]))}`:span(E.keys[q1],E.keys[q3]),'25th–75th percentile of start time. '+sdef)}.`}
+  $('#stripline').innerHTML=t;
+  const vis=any.p>=0.02;[cv,$('#hist'),$('#axTop'),$('#axBot'),$('#stripLeg')].forEach(el=>el.style.display=vis?'':'none');
+  cv.onpointerdown=cv.onpointermove=ev=>{const r=cv.getBoundingClientRect(),k=Math.floor((ev.clientX-r.left)/cw),i=Math.floor((ev.clientY-r.top)/rh);const Rw=rows[i];if(!Rw||k<0||k>=n)return;const tip=$('#stripTip');
+    tip.innerHTML=`<b>${esc(MODELS[Rw.m.mod].label)} #${Rw.m.id}</b> (weight ${(Rw.m.w*100).toFixed(1)}%)<br>${esc(when(E.keys[a+k]))}: ${inch(Rw.m.x[a+k])}/hr<br>${Rw.on>=0?'starts '+esc(when(E.keys[Rw.on])):'stays below '+thr(c.meas)} · total ${inch(Rw.tot)}`;
+    tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(0,k*cw-tw/2),W-tw)+'px';tip.style.top=(i*rh+10)+'px';tip.style.transform='translateY(-100%)'};
   cv.onpointerleave=()=>{$('#stripTip').style.display='none'};
 }
 
 /* ---------- window query ---------- */
 function fillHours(){const o=h=>`<option value="${h}">${h===24?'midnight':hr(h)}</option>`;$('#wFrom').innerHTML=[...Array(24).keys()].map(o).join('');$('#wTo').innerHTML=[...Array(24).keys()].map(h=>o(h+1)).join('')}
-function setWindowDefaults(){const D=S.days[+$('#wDay').value]||S.days[0];let s=9,e=13;if(D.today){const h0=+S.E.keys[D.a].slice(11,13);if(h0>=s){s=Math.min(h0+1,22);e=Math.min(s+4,24)}}$('#wFrom').value=s;$('#wTo').value=e;runWindow()}
-function okFn(tol){return tol==='dry'?(t,mx)=>t<0.01-1e-9:tol==='drops'?(t)=>t<0.05:tol==='light'?(t)=>t<0.1:(t,mx)=>mx<RATE[1]}
-function windowProb(D,s,e,tol,M){
-  const E=S.E;const ia=E.idx.get(D.date+'T'+String(s).padStart(2,'0')+':00');let a=ia!=null?ia:(s<+E.keys[D.a].slice(11,13)?D.a:null);
-  const ib=e===24?D.b:E.idx.get(D.date+'T'+String(e).padStart(2,'0')+':00');if(a==null||ib==null||ib<=a)return null;
-  const ok=okFn(tol);return {a,b:ib,p:wfrac(M||E.members,m=>{let t=0,mx=0;for(let k=a;k<ib;k++){t+=m.p[k];if(m.p[k]>mx)mx=m.p[k]}return ok(t,mx)})};
+function setWindowDefaults(){const D=S.days[+$('#wDay').value]||S.days[0];let s=9,e=13;if(D.today){const h0=hk(S.E.keys[D.a]);if(h0>=s){s=Math.min(h0+1,22);e=Math.min(s+4,24)}}$('#wFrom').value=s;$('#wTo').value=e;runWindow()}
+const hkey=(D,h)=>S.E.idx.get(D.date+'T'+String(h).padStart(2,'0')+':00');
+function tolOk(){const t=C().tol[+$('#wTol').value||0];return t[0]==='t'?(tot)=>tot<t[1]-1e-9:(tot,mx)=>mx<t[1]}
+function tolTxt(){const t=C().tol[+$('#wTol').value||0],w=C().word;return t[0]==='t'?`total ${w} <${thr(t[1])}`:`no hour with ≥${thr(t[1])}/hr of ${w}`}
+function windowProb(D,s,e){
+  const ia=hkey(D,s),a=ia!=null?ia:(s<hk(S.E.keys[D.a])?D.a:null),b=e===24?D.b:hkey(D,e);
+  if(a==null||b==null||b<=a)return null;const ok=tolOk();
+  return {a,b,r:pr(m=>{let t=0,mx=0;for(let k=a;k<b;k++){t+=m.x[k];if(m.x[k]>mx)mx=m.x[k]}return ok(t,mx)})};
 }
 function runWindow(){
-  const D=S.days[+$('#wDay').value],s=+$('#wFrom').value,e=+$('#wTo').value,tol=$('#wTol').value,E=S.E;
+  const D=S.days[+$('#wDay').value],s=+$('#wFrom').value,e=+$('#wTo').value,E=S.E;
   if(!D)return;
-  if(e<=s){$('#wbig').textContent='';$('#wtext').innerHTML='<p>Pick an end time after the start time.</p>';return}
-  const r=windowProb(D,s,e,tol);
-  if(!r){$('#wbig').textContent='';$('#wtext').innerHTML='<p>That window has already passed, or is beyond the forecast.</p>';return}
-  const what={dry:'stays dry (no measurable rain)',drops:'gets less than 0.05″',light:'gets less than 0.1″',nosteady:'has no hour heavier than light rain'}[tol];
-  const clipped=E.idx.get(D.date+'T'+String(s).padStart(2,'0')+':00')==null;
-  const lbl=`${hr(clipped?+E.keys[r.a].slice(11,13):s)}–${e===24?'midnight':hr(e)}`;
-  $('#wbig').textContent=pct(r.p);
-  let h=`<p>Chance ${esc(D.name)} ${lbl} ${what}.${clipped?' (Starting from now.)':''}</p>`;
-  const per=E.mods.map(mod=>{const x=windowProb(D,s,e,tol,E.members.filter(m=>m.mod===mod));return `${MODELS[mod].label} ${pct(x?x.p:null)}`});
-  h+=`<p class="small mute">${esc(per.join(' · '))}</p>`;
-  // best alternative of same length, 6am–10pm
-  const len=e-s;let best=null;for(let st=6;st+len<=22;st++){if(st===s)continue;const x=windowProb(D,st,st+len,tol);if(x&&E.idx.get(D.date+'T'+String(st).padStart(2,'0')+':00')!=null&&(!best||x.p>best.p+1e-9))best={st,p:x.p}}
-  if(best&&best.p>=r.p+0.05)h+=`<p>Better: ${hr(best.st)}–${hr(best.st+len)} gets ${pct(best.p)}.</p>`;
-  else if(r.p<0.95)h+=`<p class="small mute">No ${len}-hour window that day between 6am and 10pm does clearly better.</p>`;
-  // when failures start
-  const ok=okFn(tol),on=[],ws=[];E.members.forEach(m=>{let t=0,mx=0;for(let k=r.a;k<r.b;k++){t+=m.p[k];mx=Math.max(mx,m.p[k])}if(!ok(t,mx)){const o=onsetIdx(m,r.a,r.b);if(o>=0){on.push(o);ws.push(m.w)}}});
-  if(on.length&&r.p<0.9&&r.p>0.05){const q=wq(on,ws,0.5);h+=`<p class="small">In the versions that don't make it, rain typically shows up around ${hr(+E.keys[q].slice(11,13))}.</p>`}
+  if(e<=s){$('#wbig').textContent='';$('#wtext').innerHTML='<p>End must be after start.</p>';return}
+  const x=windowProb(D,s,e);
+  if(!x){$('#wbig').textContent='';$('#wtext').innerHTML='<p>That window is past or beyond the forecast.</p>';return}
+  const lbl=`${hr(hkey(D,s)==null?hk(E.keys[x.a]):s)}–${e===24?'midnight':hr(e)}`,ev=`${tolTxt()} for every hour of ${D.name} ${lbl} (the whole window, jointly)`;
+  $('#wbig').innerHTML=dP(x.r,ev.replace('for every hour of','during'));
+  let h=`<p>${esc(cap(D.name))} ${lbl}${hkey(D,s)==null?' (from now)':''}: ${esc(tolTxt())}.</p><p class="small mute">${esc(split(x.r))}</p>`;
+  const len=e-s;let best=null;for(let st=6;st+len<=22;st++){if(st===s||hkey(D,st)==null)continue;const y=windowProb(D,st,st+len);if(y&&(!best||y.r.p>best.r.p+1e-9))best={st,r:y.r}}
+  if(best&&best.r.p>=x.r.p+0.05)h+=`<p>Best ${len}-hour window (6am–10pm): ${hr(best.st)}–${hr(best.st+len)}, ${dP(best.r,`${tolTxt()} during ${D.name} ${hr(best.st)}–${hr(best.st+len)}`)}.</p>`;
+  const ok=tolOk(),on=[],ws=[];E.members.forEach(m=>{let t=0,mx=0;for(let k=x.a;k<x.b;k++){t+=m.x[k];mx=Math.max(mx,m.x[k])}if(!ok(t,mx)){const o=onsetIdx(m,x.a,x.b);if(o>=0){on.push(o);ws.push(m.w)}}});
+  if(on.length&&x.r.p<0.9&&x.r.p>0.05){const q=wq(on,ws,0.5);h+=`<p class="small">Failing versions: ${C().word} starts ~${dX(hr(hk(E.keys[q])),`Weighted median start hour (${C().word} since the window opened reaches ${thr(C().meas)}) among versions that fail your limit.`)}.</p>`}
   $('#wtext').innerHTML=h;
 }
+
+/* ---------- definitions sheet ---------- */
+const DEFS={
+  tabs:()=>`Big number: share of versions (${W8}) with ≥${thr(C().meas)} of ${C().word} for that calendar day (today: now to midnight). Bar: share of versions in each total bucket (${C().names.map((n,k)=>n.toLowerCase()+' '+C().desc[k]).join(', ')}). Median: weighted median daily total.`,
+  ladder:()=>`Each bar: share of versions (${W8}) whose ${C().word} total for the selected day is at least that amount. Each bar is an exceedance probability, so the bars can only shrink as the threshold rises.`,
+  agree:()=>`Chance of ≥${thr(C().meas)} of ${C().word} on the selected day, computed separately from each model's own versions.${S.v==='rain'?' NWS PoP is the official chance of ≥0.01″ of any precipitation type during one forecast period (the highest period that overlaps the day is shown), so it is not directly comparable.':''} A wide spread between sources means the forecast is uncertain and likely to change.`,
+  fan:()=>`Total ${C().word} from now through each hour (${C().what}). The bands are pointwise percentiles across versions at each hour (10–90th and 25–75th), and the line is the median at each hour. No single version follows the median line. Dashed: NWS official ${S.v==='snow'?'snowfall':'precipitation (all types, as water)'}, available for about 3 days. Tap the chart to read values.`,
+  strip:()=>`One row per version, sorted by start time. Color = hourly ${C().word} rate: light below ${C().rate[1]}″/hr, then ≥${C().rate[1]}, then ≥${C().rate[2]}. The models report 3-hour totals spread evenly over the hours, so rates are averages and start times are ±1–2 h. Bars below: weighted distribution of start time. Start = the hour the running total first reaches ${thr(C().meas)}. Tap a row for details.`,
+  window:()=>`Share of versions in which the whole window stays within your limit. Each version is checked across every hour of the window at once, which makes this a joint probability. It can't be computed from hourly chances, because precipitation in neighboring hours is correlated.`
+};
+function openDef(t,el){const sh=$('#sheet');$('#sheetT').textContent=t;sh.hidden=false;
+  const r=el.getBoundingClientRect(),w=sh.offsetWidth,h=sh.offsetHeight,vw=document.documentElement.clientWidth;
+  const left=Math.min(Math.max(8,r.left+r.width/2-w/2),vw-w-8);
+  const below=r.bottom+8+h<window.innerHeight||r.top-8-h<0;
+  sh.style.left=(left+scrollX)+'px';sh.style.top=((below?r.bottom+8:r.top-8-h)+scrollY)+'px'}
+document.addEventListener('click',ev=>{
+  const q=ev.target.closest('[data-def]');if(q){openDef(DEFS[q.dataset.def](),q);return}
+  const d=ev.target.closest('[data-d]');if(d){openDef(d.dataset.d,d);return}
+  if(!ev.target.closest('#sheet'))$('#sheet').hidden=true});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')$('#sheet').hidden=true;if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('[data-d]')){ev.preventDefault();openDef(ev.target.dataset.d,ev.target)}});
+$('#sheetX').addEventListener('click',()=>{$('#sheet').hidden=true});
 
 /* ---------- saved places ---------- */
 const sameLoc=(a,b)=>a&&b&&Math.abs(a.lat-b.lat)<0.01&&Math.abs(a.lon-b.lon)<0.01;
@@ -496,12 +551,11 @@ function updateStar(){const L=LS.get('rainodds.saved',[]);const on=L.some(l=>sam
 /* ---------- loading ---------- */
 async function load(loc){
   if(S.busy)return;S.busy=true;$('#results').innerHTML='';
-  msg(`Fetching 81 forecast versions for ${loc.name||'your location'}…`);
+  msg(`Fetching 82 forecast versions for ${loc.name||'your location'}…`);
   try{
     S.loc=loc;S.nwsErr=null;
-    const ensP=loadEnsemble(loc.lat.toFixed(4),loc.lon.toFixed(4));
-    const E=await ensP;S.E=E;S.F=null;
-    try{S.N=await loadNWS(loc.lat,loc.lon,E.off)}catch(e){S.N=null;S.nwsErr=e&&e.status===404?'No NWS forecast here (US only)':'NWS official forecast unavailable right now'}
+    const E=await loadEnsemble(loc.lat.toFixed(4),loc.lon.toFixed(4));S.E=E;setVar(S.v);
+    try{S.N=await loadNWS(loc.lat,loc.lon,E.off)}catch(e){S.N=null;S.nwsErr=e&&e.status===404?'No NWS forecast here (US only)':'NWS forecast unavailable right now'}
     if(loc.auto&&S.N&&S.N.city){loc.name='Near '+S.N.city;loc.auto=false}
     LS.set('rainodds.last',{name:loc.name,lat:loc.lat,lon:loc.lon});
     msg('');renderAll();
@@ -520,7 +574,7 @@ async function search(q){
   if(qual){const Q=qual.toLowerCase(),full=(STATES[qual.toUpperCase()]||'').toLowerCase();r=r.filter(x=>[x.admin1,x.country,x.country_code].some(v=>v&&(v.toLowerCase().startsWith(Q)||(full&&v.toLowerCase()===full))))}
   r=r.filter(x=>x.country_code==='US').concat(r.filter(x=>x.country_code!=='US'));
   msg('');
-  if(!r.length){msg(`No place called “${name}” found. Try “Town, ST”, a ZIP, or “lat, lon”.`);return}
+  if(!r.length){msg(`No match for “${name}”. Try “Town, ST”, a ZIP, or “lat, lon”.`);return}
   const pick=x=>load({name:placeName(x),lat:x.latitude,lon:x.longitude});
   if(r.length===1||/^\d{5}$/.test(name)||qual)return pick(r[0]);
   $('#results').innerHTML=r.slice(0,6).map((x,i)=>`<button type="button" data-i="${i}">${esc(placeName(x))}${x.admin2?` <span style="opacity:.7">· ${esc(x.admin2)}</span>`:''}</button>`).join('');
@@ -531,10 +585,11 @@ async function search(q){
 fillHours();
 $('#search').addEventListener('submit',ev=>{ev.preventDefault();$('#q').blur();search($('#q').value)});
 $('#geo').addEventListener('click',()=>{if(!navigator.geolocation){msg('Location is not available in this browser.');return}msg('Finding you…');
-  navigator.geolocation.getCurrentPosition(p=>load({name:'Your location',lat:p.coords.latitude,lon:p.coords.longitude,auto:true}),()=>msg('Location permission was denied. Type a place instead.'),{timeout:15000,maximumAge:600000})});
+  navigator.geolocation.getCurrentPosition(p=>load({name:'Your location',lat:p.coords.latitude,lon:p.coords.longitude,auto:true}),()=>msg('Location permission denied. Type a place instead.'),{timeout:15000,maximumAge:600000})});
 $('#saved').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const l=LS.get('rainodds.saved',[])[+b.dataset.i];if(l)load({...l})});
 $('#star').addEventListener('click',()=>{if(!S.loc)return;let L=LS.get('rainodds.saved',[]);if(L.some(l=>sameLoc(l,S.loc)))L=L.filter(l=>!sameLoc(l,S.loc));else L.push({name:S.loc.name,lat:S.loc.lat,lon:S.loc.lon});LS.set('rainodds.saved',L);updateStar()});
 $('#refresh').addEventListener('click',()=>{if(S.loc)load({...S.loc})});
+$('#vars').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!S.E||b.dataset.v===S.v)return;setVar(b.dataset.v);$('#sheet').hidden=true;renderAll()});
 $('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)selectDay(+b.dataset.i)});
 document.querySelector('.seg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;S.mode=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawStrip()});
 $('#wDay').addEventListener('change',setWindowDefaults);
